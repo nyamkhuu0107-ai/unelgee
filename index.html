@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Үнэлгээ</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--dim:light-dark(#5c5c5c,#adadad);--line:light-dark(#d5d5d5,#3a3a3a);--red:#e4002b;--err:light-dark(#c00025,#ff6b81);--soft:light-dark(#f1f1f1,#222)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:22px 16px}
+header>div,main{max-width:980px;margin:auto}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:0;overflow-wrap:anywhere}
+header p{margin:6px 0 0}
+main{padding:0 16px 64px}
+section{padding:24px 0;border-bottom:1px solid var(--line)}
+h2{font-size:22px;margin:0 0 12px;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:4px;min-height:44px;padding:8px 14px}
+input,textarea{width:100%}
+button{cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:18px;padding:12px 26px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 14px}
+label input,label textarea{display:block;margin-top:4px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 20px}
+#f-judges{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+#f-judges label{display:flex;flex-direction:column;justify-content:end}
+#chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:16px 0}
+#chips button{padding:6px 10px;overflow-wrap:anywhere;line-height:1.25}
+#chips .ok{background:var(--ink);color:var(--bg)}
+#chips [aria-current]{background:var(--red);border-color:var(--red);color:#fff}
+#card h2{font-size:28px;margin:8px 0 0}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0}
+legend{float:left;width:100%;font-weight:600;margin-bottom:6px;padding:0;overflow-wrap:anywhere}
+.nums{clear:both;display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.nums label{margin:0;position:relative}
+.nums input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+.nums span{display:grid;place-items:center;height:46px;border:1px solid var(--dim);border-radius:4px;font-size:18px}
+.nums input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.nums input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row b{flex:1 1 150px;overflow-wrap:anywhere}
+.dim{color:var(--dim)}
+.addr{font-size:22px;font-weight:700;overflow-wrap:anywhere;user-select:all}
+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;align-items:center;padding:12px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.rank{font-size:30px;font-weight:800;line-height:1}
+.name{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.total{font-size:28px;font-weight:800;line-height:1}
+.bar{grid-column:2/4;height:8px;margin-top:8px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--red)}
+.scroll{overflow-x:auto;margin-bottom:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left;min-width:110px;overflow-wrap:anywhere}
+.sum{font-weight:700;background:var(--soft)}
+#msg{color:var(--err);font-weight:600;margin:12px 0}
+#msg:empty{margin:0}
+.pct{font-size:28px;font-weight:800;line-height:1;text-align:right}
+.pct small{display:block;font-size:14px;font-weight:400;color:var(--dim);margin-top:4px}
+.p-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:6px}
+.p-row input:last-child{text-align:right;font-variant-numeric:tabular-nums}.p-row .bad{border:2px solid var(--err)}
+#p-add{margin-bottom:12px}
+.s-res p.award{font-size:clamp(28px,3.2vw,54px);font-weight:800;line-height:1.1;margin:26px 0 0}
+.nowrap{white-space:nowrap}
+a.btn{display:inline-block;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:4px;padding:12px 22px}
+.screen header>div,.screen main{max-width:1700px}
+.screen header{padding:14px 24px}.screen header h1{font-size:30px}.screen header p{margin:2px 0 0}
+.screen main{padding:0 24px 24px}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.bar2 [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.s-name{font-size:clamp(34px,5vw,76px);font-weight:800;line-height:1.05;margin:10px 0 24px;overflow-wrap:anywhere}
+.s-judges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.s-judges div{border:2px solid var(--line);border-radius:6px;padding:26px 18px;font-size:clamp(20px,2vw,30px);font-weight:700;overflow-wrap:anywhere}
+.s-judges small{display:block;font-size:18px;font-weight:400;color:var(--dim);margin-top:6px}
+.s-judges .ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}.s-judges .ok small{color:inherit}
+.s-note{font-size:24px;margin:26px 0 0}
+.s-res{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:20px 48px;align-items:start}
+.s-pct{font-size:clamp(60px,6.6vw,122px);font-weight:800;line-height:1;color:var(--err);letter-spacing:-.03em}
+.s-res p{font-size:26px;margin:14px 0 0}
+.s-res table{font-size:clamp(15px,1.35vw,23px)}
+.s-name.small{font-size:32px;margin:0 0 8px}
+.s-rank{margin:0}
+.s-rank table{font-size:clamp(13px,1.85vh,26px);line-height:1.2}
+.s-rank th,.s-rank td{padding:.2em .6em;font-size:inherit}
+.s-rank th:first-child{min-width:0;width:3.5em}
+.s-rank th:nth-child(2){text-align:left;min-width:130px}
+.s-rank tbody th{font-size:1.1em}.s-rank th{overflow-wrap:break-word}
+@media(max-width:900px){.s-res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#chips{display:flex;overflow-x:auto}#chips button{flex:none;max-width:70vw}.nums{grid-template-columns:repeat(5,1fr)}th,td{padding:8px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><h1 id="title">Үнэлгээ</h1><p id="sub">Ачаалж байна…</p></div></header>
+<main>
+<p id="msg" role="alert"></p>
+
+<section id="screen" hidden style="border:0;padding:0">
+  <div class="bar2">
+    <button id="s-auto">Автомат</button><button id="s-prev">Өмнөх</button><button id="s-next">Дараагийн</button>
+    <button id="s-rank">Нэгдсэн дүн</button><button id="s-full">Бүтэн дэлгэц</button>
+  </div>
+  <div id="s-body" aria-live="polite"></div>
+</section>
+<section id="toscreen" hidden>
+  <h2>Том дэлгэц</h2>
+  <p class="dim">Нууц үг харагдахгүй. Бүх шүүгч илгээтэл оноо гарахгүй, зөвхөн хэн өгснийг харуулна.</p>
+  <a class="btn" id="s-link" target="_blank" rel="noopener">Дэлгэцийн цонх нээх</a>
+</section>
+
+<section id="enter" hidden>
+  <form id="login" style="max-width:420px">
+    <label>Нэвтрэх нэр<input id="l-user" name="username" autocapitalize="off" autocomplete="username" required></label>
+    <label>Нууц үг<input id="l-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="main">Нэвтрэх</button>
+  </form>
+</section>
+
+<div id="vote" hidden>
+  <nav id="chips" aria-label="Оролцогчид"></nav>
+  <div id="card"></div>
+  <p id="count" class="dim" role="status"></p>
+  <div class="row"><button id="prev">Өмнөх</button><button id="submit" class="main">Оноо илгээх</button><button id="next">Дараагийн оролцогч</button></div>
+</div>
+
+<section id="results" hidden>
+  <h2>Нэгдсэн дүн</h2>
+  <p class="dim" id="res-note"></p>
+  <button id="all">Бүх хүснэгтийг дэлгэх</button>
+  <div id="rows" style="margin-top:14px"></div>
+</section>
+<p id="leavebox" hidden><button id="leave">Гарах</button></p>
+
+<section id="share" hidden>
+  <h2>Шүүгчдийн нэвтрэх эрх</h2>
+  <p>Хаяг: <span class="addr" id="addr"></span></p>
+  <div id="judges"></div>
+</section>
+<section id="status" hidden>
+  <h2>Явц</h2>
+  <p class="dim">✓ нь оноогоо илгээсэн гэсэн үг. Алдаатай оноог засуулах бол ✓ дээр дарна.</p>
+  <div class="scroll"><table id="grid"></table></div>
+</section>
+<form id="settings" hidden>
+  <section>
+    <h2>Үнэлэх 8 төрөл</h2>
+    <div id="f-criteria" class="two"></div>
+    <h2>Оролцогчид</h2>
+    <p class="dim">Нийт <span id="n-people"></span>. Мөнгөн дүнг авсан хувиар нь бодож «Авах дүн» гаргана.
+      Excel-ээс нэр, мөнгөн дүнгийн хоёр баганыг хуулаад эхний нэрийн нүдэнд тавьж болно.</p>
+    <div class="p-row p-head"><b>Нэр</b><b>Мөнгөн дүн (₮)</b></div>
+    <div id="f-people"></div>
+    <p><button type="button" id="p-add">Мөр нэмэх</button></p>
+    <h2>Бусад тохиргоо</h2>
+    <label>Үнэлгээний нэр<input id="f-title" maxlength="80"></label>
+    <div id="f-judges"></div>
+    <button class="main">Хадгалах</button> <span id="saved" role="status"></span>
+  </section>
+  <section><button type="button" id="reset">Бүх оноог цэвэрлэх</button></section>
+</form>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+// sessionStorage: таб бүр тусдаа нэвтэрнэ, нэг browser-т хэдэн ч шүүгч зэрэг орж болно.
+const store = {
+  get: () => { try { return sessionStorage.getItem('unelgee-key') || ''; } catch { return ''; } },
+  set: v => { try { v ? sessionStorage.setItem('unelgee-key', v) : sessionStorage.removeItem('unelgee-key'); } catch {} }
+};
+let key = location.hash.slice(1) || store.get();
+let last = '', state = null, cur = 0, cardSig = '', resSig = '', settingsReady = false;
+const dirty = new Map(); // "оролцогч,төрөл" -> сервер рүү хараахан хадгалагдаагүй оноо
+
+// Нэрсийг HTML болгохгүй, зөвхөн текстээр оруулна.
+const el = (tag, cls, ...kids) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids);
+  return e;
+};
+const btn = (text, fn) => { const b = el('button', '', text); b.type = 'button'; b.onclick = fn; return b; };
+const pct = (n, max) => Math.round(n * 10000 / max) / 100 + '%';
+const tug = n => n.toLocaleString('en-US') + ' ₮';
+const sum = a => a.reduce((x, y) => x + y, 0);
+const say = t => { $('msg').textContent = t || ''; };
+const why = e => e.known ? e.message : 'Сервертэй холбогдож чадсангүй. Сүлжээгээ шалгана уу.';
+
+async function call(body) {
+  const r = await fetch('/api', {
+    method: body ? 'POST' : 'GET',
+    headers: {'X-Key': key, ...(body && {'Content-Type': 'application/json'})},
+    body: body && JSON.stringify(body)
+  });
+  const d = await r.json();
+  if (!r.ok) throw Object.assign(new Error(d.error), {known: true, status: r.status});
+  return d;
+}
+// Хүсэлтүүдийг дараалуулна: хуучин хариу шинэ оноог дарахгүй.
+let chain = Promise.resolve();
+const queue = fn => { const p = chain.then(fn); chain = p.catch(() => {}); return p; };
+
+async function send(body) {
+  say('');
+  try { show(await queue(() => call(body))); return true; }
+  catch (e) { failed(e); return false; }
+}
+function failed(e) {
+  if (e.status === 403 && state?.role !== 'admin') return showLogin();
+  say(why(e));
+}
+
+/* Нэвтрэх */
+function showLogin() {
+  key = ''; state = null; last = ''; cardSig = ''; resSig = ''; cur = 0; dirty.clear(); store.set('');
+  for (const id of ['results', 'vote', 'leavebox', 'share', 'status', 'settings', 'screen', 'toscreen']) $(id).hidden = true;
+  document.body.className = '';
+  $('enter').hidden = false;
+  $('sub').textContent = 'Нэвтрэх нэр, нууц үгээ оруулна уу';
+}
+$('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('login').querySelector('button');
+  b.disabled = true; say('');
+  try {
+    key = (await call({do: 'login', user: $('l-user').value, pass: $('l-pass').value})).key;
+    store.set(key); $('l-pass').value = '';
+    await poll();
+    if (state) cur = Math.max(0, state.sent.indexOf(false)), drawVote();
+  } catch (err) { say(why(err)); }
+  b.disabled = false;
+});
+$('leave').onclick = async () => {
+  if (!confirm('Гарах уу? Өгсөн оноо хадгалагдана.')) return;
+  await flush();
+  if (!dirty.size) showLogin();
+};
+
+/* Нэг оролцогчийн хүснэгт: мөрөнд төрөл, баганад шүүгч */
+function markTable(names, cols) {
+  const line = (cls, name, cells, total) => el('tr', cls, el('th', '', name), ...cells.map(v => el('td', '', v)), el('td', 'sum', total));
+  const max = state.criteria.length * 10;
+  return el('div', 'scroll', el('table', '',
+    el('thead', '', el('tr', '', el('th', '', 'Төрөл'), ...names.map(n => el('th', '', n)), el('th', 'sum', 'Нийт'))),
+    el('tbody', '',
+      ...state.criteria.map((c, i) => line('', c, cols.map(m => m[i]), sum(cols.map(m => m[i])))),
+      line('sum', 'Нийт', cols.map(sum), sum(cols.map(sum))),
+      line('sum', 'Хувь', cols.map(m => pct(sum(m), max)), pct(sum(cols.map(sum)), max * cols.length)))));
+}
+
+/* Оноо өгөх */
+const mark = (p, c) => dirty.get(p + ',' + c) ?? state.marks[p]?.[c] ?? null;
+const marks = p => state.criteria.map((_, c) => mark(p, c));
+const full = p => marks(p).every(v => v !== null);
+
+function drawVote() {
+  if (cur >= state.people.length) cur = 0;
+  const sent = state.sent[cur], res = state.results.find(r => r.p === cur);
+  const waiting = state.judges.filter(j => !j.sent[cur]).map(j => j.name);
+  const sig = JSON.stringify([cur, state.people, state.criteria, sent, sent && [res, waiting, state.judges.map(j => j.name)]]);
+  if (sig !== cardSig) {
+    cardSig = sig;
+    const head = [el('h2', '', state.people[cur]), el('p', 'dim')];
+    if (sent) {
+      $('card').replaceChildren(...head, res
+        ? markTable(state.judges.map(j => j.name), res.marks)
+        : markTable([state.me], [state.marks[cur]]));
+    } else {
+      $('card').replaceChildren(...head, ...state.criteria.map((name, c) => {
+        const nums = el('div', 'nums');
+        for (let n = 1; n <= 10; n++) {
+          const r = el('input');
+          r.type = 'radio'; r.name = 'c' + c; r.value = n;
+          const p = cur;
+          r.onchange = () => { dirty.set(p + ',' + c, n); say(''); drawVote(); flush(); };
+          nums.append(el('label', '', r, el('span', '', n)));
+        }
+        return el('fieldset', '', el('legend', '', name), nums);
+      }));
+    }
+    $('chips').replaceChildren(...state.people.map((name, p) => {
+      const b = btn(name, () => go(p));
+      return b;
+    }));
+    const c = $('chips'), b = c.children[cur];
+    c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; // утсан дээр сонгосон нэрийг голд нь
+  }
+  document.querySelectorAll('#card input').forEach(r => { r.checked = mark(cur, +r.name.slice(1)) === +r.value; });
+  [...$('chips').children].forEach((b, p) => {
+    b.className = state.sent[p] ? 'ok' : '';
+    b.setAttribute('aria-label', state.people[p] + (state.sent[p] ? ', илгээсэн' : ''));
+    p === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+  });
+  const max = state.criteria.length * 10;
+  $('card').children[1].textContent = res && sent ? `Бүх шүүгч үнэлсэн. Нийт ${res.total} / ${max * state.judges.length} оноо, ${pct(res.total, max * state.judges.length)}${res.money ? `. Авах дүн ${tug(res.award)} (${tug(res.money)}-өөс)` : ''}`
+    : sent ? `Таны оноо илгээгдсэн. Хүлээгдэж буй шүүгч: ${waiting.join(', ')}`
+    : `Таны оноо ${sum(marks(cur).map(v => v || 0))} / ${max}`;
+  $('count').textContent = `${state.sent.filter(Boolean).length} / ${state.people.length} оролцогчийн оноог илгээсэн.`
+    + (dirty.size ? ' Хадгалж байна…' : '');
+  $('submit').hidden = sent;
+  $('next').className = sent ? 'main' : '';
+  $('prev').disabled = cur === 0;
+  $('next').disabled = cur === state.people.length - 1;
+}
+function go(p) { cur = p; drawVote(); scrollTo(0, 0); }
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+
+const flush = () => queue(async () => {
+  if (!dirty.size) return;
+  const batch = [...dirty];
+  const drop = () => batch.forEach(([k, v]) => dirty.get(k) === v && dirty.delete(k));
+  try {
+    const s = await call({
+      do: 'score', people: state.people, criteria: state.criteria,
+      items: batch.map(([k, v]) => [...k.split(',').map(Number), v])
+    });
+    drop(); say(''); show(s, true);
+  } catch (e) {
+    if (e.status === 400) { drop(); last = ''; } // сүлжээний алдаа бол poll дахин илгээнэ
+    failed(e);
+  }
+});
+$('submit').onclick = async () => {
+  const p = cur, miss = marks(p).indexOf(null);
+  if (miss >= 0) { say(''); say(`${state.criteria[miss]}: оноо өгөөгүй байна.`); $('msg').scrollIntoView({block: 'center'}); return; }
+  if (!confirm(`${state.people[p]}: оноогоо илгээх үү? Илгээсний дараа өөрчлөх боломжгүй.`)) return;
+  await flush();
+  if (dirty.size || !state) return;
+  if (await send({do: 'submit', p, people: state.people, criteria: state.criteria})) scrollTo(0, 0);
+};
+
+/* Дүн */
+function drawResults() {
+  const sig = JSON.stringify([state.results, state.people, state.criteria, state.judges.map(j => j.name)]);
+  $('results').hidden = !state.results.length;
+  if (sig === resSig) return;
+  resSig = sig;
+  const left = state.people.length - state.results.length;
+  $('res-note').textContent = (left ? `Түр дүн: ${state.results.length} / ${state.people.length} оролцогч бүрэн үнэлэгдсэн. ` : 'Эцсийн дүн. ')
+    + 'Нэр дээр дарж шүүгчдийн оноог харна.';
+  const open = new Set([...document.querySelectorAll('#rows details[open]')].map(d => d.dataset.p));
+  const max = state.judges.length * state.criteria.length * 10;
+  $('rows').replaceChildren(...state.results.map(r => {
+    const fill = el('i');
+    fill.style.width = r.total / max * 100 + '%';
+    const d = el('details', '',
+      el('summary', '', el('span', 'rank', r.rank), el('span', 'name', state.people[r.p]), el('span', 'pct', pct(r.total, max), el('small', '', `${r.total} / ${max}`), ...(r.money ? [el('small', '', `${tug(r.award)} авна`)] : [])), el('div', 'bar', fill)),
+      markTable(state.judges.map(j => j.name), r.marks));
+    d.dataset.p = r.p;
+    d.open = open.has(String(r.p));
+    return d;
+  }));
+}
+$('all').onclick = () => {
+  const list = [...document.querySelectorAll('#rows details')], open = list.some(d => !d.open);
+  list.forEach(d => { d.open = open; });
+  $('all').textContent = open ? 'Бүх хүснэгтийг хураах' : 'Бүх хүснэгтийг дэлгэх';
+};
+
+/* Том дэлгэц: шинээр дууссан оролцогчийн дүнг 15 секунд барьж, дараа нь явагдаж буй руу шилжинэ */
+const scr = {auto: true, rank: false, p: null, until: 0, fresh: [], seen: null, sig: ''};
+function drawScreen() {
+  const s = state, done = s.results.map(r => r.p), all = done.length === s.people.length;
+  const given = p => s.judges.filter(j => j.sent[p]).length;
+  if (scr.seen) scr.fresh.push(...done.filter(p => !scr.seen.includes(p)));
+  scr.fresh = scr.fresh.filter(p => done.includes(p));
+  scr.seen = done;
+  if (scr.p === null || scr.p >= s.people.length) scr.p = done.includes(s.last) ? s.last : 0;
+  if (scr.auto && Date.now() >= scr.until) {
+    if (scr.fresh.length) { scr.p = scr.fresh.shift(); scr.rank = false; scr.until = Date.now() + 15000; }
+    else {
+      // Хамгийн олон шүүгч үнэлсэн, хараахан дуусаагүй оролцогч
+      const active = s.people.map((_, p) => p).filter(p => given(p) && !done.includes(p)).sort((a, b) => given(b) - given(a) || a - b)[0];
+      if (active !== undefined) scr.p = active;
+      scr.rank = all;
+    }
+  }
+  $('s-auto').setAttribute('aria-pressed', scr.auto);
+  $('s-rank').setAttribute('aria-pressed', scr.rank);
+  $('s-prev').disabled = !scr.rank && scr.p === 0;
+  $('s-next').disabled = !scr.rank && scr.p === s.people.length - 1;
+  const sig = last + scr.rank + scr.p;
+  if (sig === scr.sig) return;
+  scr.sig = sig;
+  const max = s.judges.length * s.criteria.length * 10, box = $('s-body');
+  if (scr.rank) {
+    const paid = s.results.some(r => r.money);
+    box.replaceChildren(el('div', 's-name small', (all ? 'Эцсийн дүн' : 'Түр дүн') + (paid ? `. Нийт авах дүн ${tug(sum(s.results.map(r => r.award)))}` : '')),
+      done.length ? el('div', 's-rank scroll', el('table', '',
+        el('thead', '', el('tr', '', ...['Байр', 'Оролцогч', ...s.judges.map(j => j.name)].map(t => el('th', '', t)), el('th', 'sum', 'Нийт'), el('th', 'sum', 'Хувь'),
+          ...(paid ? [el('th', '', 'Мөнгөн дүн'), el('th', 'sum', 'Авах дүн')] : []))),
+        el('tbody', '', ...s.results.map(r => el('tr', '', el('th', '', r.rank), el('th', '', s.people[r.p]),
+          ...r.marks.map(m => el('td', '', sum(m))), el('td', 'sum', `${r.total} / ${max}`), el('td', 'sum', pct(r.total, max)),
+          ...(paid ? [el('td', 'nowrap', tug(r.money)), el('td', 'sum nowrap', tug(r.award))] : []))))))
+        : el('p', 's-note', 'Бүрэн үнэлэгдсэн оролцогч хараахан алга.'));
+    return;
+  }
+  const r = s.results.find(x => x.p === scr.p), name = el('div', 's-name', s.people[scr.p]);
+  if (r) {
+    box.replaceChildren(name, el('div', 's-res',
+      el('div', '', el('div', 's-pct', pct(r.total, max)), el('p', '', `${r.total} / ${max} оноо`),
+        el('p', 'dim', `${all ? '' : 'Одоогоор '}${r.rank}-р байр`),
+        ...(r.money ? [el('p', 'award', tug(r.award)), el('p', 'dim', `авах дүн, ${tug(r.money)}-өөс`)] : [])),
+      markTable(s.judges.map(j => j.name), r.marks)));
+  } else {
+    box.replaceChildren(name,
+      el('div', 's-judges', ...s.judges.map(j => el('div', j.sent[scr.p] ? 'ok' : '', j.name, el('small', '', j.sent[scr.p] ? '✓ Оноо өгсөн' : 'Хүлээгдэж байна')))),
+      el('p', 's-note', `${given(scr.p)} / ${s.judges.length} шүүгч оноо өгсөн. Бүх шүүгч дуусмагц дүн гарна.`));
+  }
+}
+const pick = (p, rank) => { scr.auto = false; scr.rank = rank; if (p !== null) scr.p = p; drawScreen(); };
+$('s-auto').onclick = () => { scr.auto = true; scr.until = 0; drawScreen(); };
+$('s-prev').onclick = () => pick(scr.rank ? scr.p : scr.p - 1, false);
+$('s-next').onclick = () => pick(scr.rank ? scr.p : scr.p + 1, false);
+$('s-rank').onclick = () => pick(null, true);
+$('s-full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+
+/* Зохион байгуулагч */
+function drawJudges() {
+  $('judges').replaceChildren(...state.judges.map((j, i) => {
+    const a = state.accounts[i];
+    const copy = btn('Хуулах', async () => {
+      try {
+        await navigator.clipboard.writeText(`${j.name}\n${state.address}\nНэвтрэх нэр: ${a.user}\nНууц үг: ${a.pass}`);
+        copy.textContent = 'Хуулсан';
+      } catch { say('Хуулж чадсангүй. Гараар сонгож хуулна уу.'); }
+    });
+    return el('div', 'row', el('b', '', j.name), el('span', '', `Нэр: ${a.user}`), el('span', '', `Нууц үг: ${a.pass}`),
+      el('span', a.online ? '' : 'dim', a.online ? '● Холбогдсон' : '○ Холбогдоогүй'), copy);
+  }));
+  $('grid').replaceChildren(
+    el('thead', '', el('tr', '', el('th', '', 'Оролцогч'), ...state.judges.map(j => el('th', '', j.name)))),
+    el('tbody', '', ...state.people.map((name, p) => el('tr', '', el('th', '', name),
+      ...state.judges.map((j, i) => {
+        if (!j.sent[p]) return el('td', 'dim', '–');
+        const b = btn('✓', () => confirm(`${j.name}, ${name}: илгээсэн оноог засах боломж олгох уу?`) && send({do: 'reopen', i, p}));
+        b.setAttribute('aria-label', `${j.name}, ${name}: засуулах`);
+        return el('td', '', b);
+      })))));
+}
+const field = (id, label, value) => {
+  const inp = el('input');
+  inp.id = id; inp.maxLength = 80; inp.value = value;
+  return el('label', '', label, inp);
+};
+// "1,000,000", "1 000 000 ₮", "1.000.000" -> 1000000. Ойлгомжгүй бол null.
+function parseMoney(t) {
+  t = t.replace(/[\s₮,'’]/g, '');
+  if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  t = t.replace(/\.0{1,2}$/, '');
+  return t === '' ? 0 : /^\d{1,13}$/.test(t) && +t <= 1e12 ? +t : null;
+}
+const rowsOf = () => [...$('f-people').children].map(r => [...r.children]);
+const lines = () => rowsOf().filter(([n]) => n.value.trim());
+function checkMoney(inp) {
+  const v = parseMoney(inp.value);
+  inp.classList.toggle('bad', v === null);
+  if (v !== null) inp.value = v ? v.toLocaleString('en-US') : '';
+}
+function addPerson(name = '', money = 0) {
+  const n = el('input'), m = el('input'), i = $('f-people').children.length;
+  n.id = 'f-p' + i; n.maxLength = 80; n.value = name; n.setAttribute('aria-label', `${i + 1}-р оролцогчийн нэр`);
+  m.id = 'f-m' + i; m.inputMode = 'numeric'; m.placeholder = '0'; m.value = money ? money.toLocaleString('en-US') : '';
+  m.setAttribute('aria-label', `${i + 1}-р оролцогчийн мөнгөн дүн`);
+  m.onchange = () => checkMoney(m);
+  $('f-people').append(el('div', 'p-row', n, m));
+}
+// Excel-ээс олон мөр тавихад тухайн нүднээс доош, баруун тийш бөглөнө.
+$('f-people').addEventListener('paste', e => {
+  const text = e.clipboardData.getData('text').replace(/\r/g, '').replace(/\n+$/, '');
+  if (!/[\n\t]/.test(text)) return;
+  e.preventDefault();
+  const row = rowsOf().findIndex(r => r.includes(e.target)), col = rowsOf()[row].indexOf(e.target);
+  text.split('\n').forEach((line, i) => {
+    if (row + i >= $('f-people').children.length) addPerson();
+    const cells = rowsOf()[row + i];
+    line.split('\t').forEach((v, c) => {
+      const inp = cells[col + c];
+      if (!inp) return;
+      inp.value = v.trim();
+      if (col + c === 1) checkMoney(inp);
+    });
+  });
+  $('f-people').dispatchEvent(new Event('input', {bubbles: true}));
+});
+$('p-add').onclick = () => { addPerson(); $('f-people').lastChild.firstChild.focus(); };
+function fillSettings() {
+  if (settingsReady) return;
+  settingsReady = true;
+  $('f-title').value = state.title;
+  $('f-people').replaceChildren();
+  state.people.forEach((n, i) => addPerson(n, state.money[i]));
+  $('n-people').textContent = state.people.length;
+  $('f-criteria').replaceChildren(...state.criteria.map((c, i) => field('f-c' + i, `${i + 1}-р төрөл`, c)));
+  $('f-judges').replaceChildren(...state.judges.flatMap((j, i) => [field('f-j' + i, `${i + 1}-р шүүгч`, j.name),
+    field('f-u' + i, 'Нэвтрэх нэр', state.accounts[i].user), field('f-w' + i, 'Нууц үг', state.accounts[i].pass)]));
+}
+$('settings').addEventListener('input', () => { $('saved').textContent = ''; $('n-people').textContent = lines().length; });
+$('settings').addEventListener('submit', async e => {
+  e.preventDefault();
+  const people = lines(), money = people.map(([, m]) => parseMoney(m.value)), wrong = money.indexOf(null);
+  if (wrong >= 0 || rowsOf().some(([n, m]) => !n.value.trim() && m.value.trim())) {
+    say(wrong >= 0 ? `${people[wrong][0].value}: мөнгөн дүнг зөвхөн бүхэл тоогоор бичнэ үү.` : 'Мөнгөн дүнтэй мөрийн нэр хоосон байна.');
+    scrollTo(0, 0);
+    return;
+  }
+  const ok = await send({
+    do: 'settings', title: $('f-title').value, people: people.map(([n]) => n.value), money,
+    criteria: state.criteria.map((_, i) => $('f-c' + i).value),
+    judges: state.judges.map((_, i) => $('f-j' + i).value),
+    accounts: state.judges.map((_, i) => ({user: $('f-u' + i).value, pass: $('f-w' + i).value}))
+  });
+  $('saved').textContent = ok ? 'Хадгаллаа' : '';
+  if (!ok) scrollTo(0, 0);
+});
+$('reset').onclick = () => confirm('Бүх шүүгчийн оноог устгах уу? Буцаах боломжгүй.') && send({do: 'reset'});
+function show(s, force) {
+  const text = JSON.stringify(s);
+  if (text === last && !force) { if (s.role === 'screen') drawScreen(); return; }
+  const changed = text !== last;
+  last = text; state = s;
+  const admin = s.role === 'admin';
+  document.title = $('title').textContent = s.title;
+  $('enter').hidden = true;
+  if (s.role === 'screen') {
+    document.body.className = 'screen';
+    $('screen').hidden = false;
+    $('sub').textContent = `${s.results.length} / ${s.people.length} оролцогч бүрэн үнэлэгдсэн`;
+    drawScreen();
+    return;
+  }
+  if (changed) drawResults();
+  $('toscreen').hidden = !admin;
+  if (admin) $('s-link').href = '/#' + s.screen;
+  $('share').hidden = $('status').hidden = $('settings').hidden = !admin;
+  $('leavebox').hidden = $('vote').hidden = admin;
+  if (admin) {
+    const n = s.results.length;
+    $('sub').textContent = n === s.people.length ? 'Үнэлгээ дууссан' : `${n} / ${s.people.length} оролцогчийг бүх шүүгч үнэлсэн`;
+    $('addr').textContent = s.address;
+    if (changed) drawJudges();
+    fillSettings();
+  } else {
+    $('sub').textContent = s.sent.every(Boolean) ? `${s.me}, та бүх оролцогчийг үнэлсэн` : `${s.me}, оролцогч бүрийг 8 төрлөөр 1-10 оноогоор үнэлнэ үү`;
+    drawVote();
+  }
+}
+
+let offline = false;
+async function poll() {
+  if (!key) return;
+  if (dirty.size) return flush();
+  try {
+    await queue(async () => { if (key) show(await call()); });
+    if (offline) { offline = false; say(''); }
+  } catch (e) {
+    if (e.status === 403) { showLogin(); return; }
+    offline = true; say(why(e));
+  }
+}
+async function loop() { await poll(); setTimeout(loop, 2000); }
+addEventListener('hashchange', () => location.reload());
+if (!key) showLogin();
+loop();
+}
+</script>
+</body>
+</html>

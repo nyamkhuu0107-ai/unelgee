@@ -1,0 +1,6 @@
+# Нууц үг, админ түлхүүр, оноо агуулдаг тул GitHub руу оруулахгүй
+data*.json
+data*.json.tmp
+
+__pycache__/
+*.pyc
