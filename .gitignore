@@ -2,5 +2,10 @@
 data*.json
 data*.json.tmp
 
+.env
+.env.*
+venv/
+.venv/
+
 __pycache__/
 *.pyc

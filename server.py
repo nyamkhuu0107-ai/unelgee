@@ -1,4 +1,4 @@
-"""Үнэлгээний вэб. Зөвхөн Python хэрэгтэй: python server.py"""
+"""Үнэлгээний вэб. Дотоод сүлжээнд зөвхөн Python хэрэгтэй: python server.py"""
 import json
 import os
 import secrets
@@ -11,11 +11,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("UNELGEE_DATA") or os.path.join(HERE, "data.json")
-PORT = int(os.environ.get("UNELGEE_PORT") or 8080)
+PORT = int(os.environ.get("UNELGEE_PORT") or os.environ.get("PORT") or 8080)
+BUCKET = os.environ.get("S3_BUCKET")  # байвал өгөгдлийг диск биш файлын санд хадгална
+OBJECT = os.environ.get("S3_PREFIX", "") + "data.json"
 JUDGES = 5
 PEOPLE = 20
 CRITERIA = 8
 LOCK = threading.Lock()
+S3 = None
 SEEN = {}  # шүүгчийн түлхүүр -> сүүлд холбогдсон хугацаа
 
 
@@ -58,7 +61,34 @@ def upgrade(old):
     }
 
 
+def s3():
+    global S3
+    if S3 is None:
+        import boto3
+        from botocore.config import Config
+
+        S3 = boto3.client("s3", config=Config(connect_timeout=5, read_timeout=10))
+    return S3
+
+
+def load():
+    """Хадгалсан төлөв, огт хадгалаагүй бол None. Бусад алдаанд зогсоно: оноог дарж бичихээс сэргийлнэ."""
+    if BUCKET:
+        try:
+            return json.loads(s3().get_object(Bucket=BUCKET, Key=OBJECT)["Body"].read())
+        except s3().exceptions.NoSuchKey:
+            return None
+    if os.path.exists(DATA):
+        with open(DATA, encoding="utf-8") as f:
+            return json.load(f)
+    return None
+
+
 def save():
+    if BUCKET:
+        data = json.dumps(S, ensure_ascii=False, indent=2).encode()
+        s3().put_object(Bucket=BUCKET, Key=OBJECT, Body=data, ContentType="application/json")
+        return
     tmp = DATA + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(S, f, ensure_ascii=False, indent=2)
@@ -308,9 +338,8 @@ class Server(ThreadingHTTPServer):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if os.path.exists(DATA):
-        with open(DATA, encoding="utf-8") as f:
-            S = json.load(f)
+    S = load()
+    if S is not None:
         if "user" not in S["judges"][0]:
             S = upgrade(S)
             save()
@@ -325,7 +354,7 @@ if __name__ == "__main__":
         save()
     admin_url = f"http://localhost:{PORT}/#{S['admin']}"
     try:
-        server = Server(("0.0.0.0", PORT), Handler)
+        server = Server(("0.0.0.0", PORT), Handler)  # nosec B104
     except OSError:
         sys.exit(f"{PORT} порт завгүй байна. Програм аль хэдийн нээлттэй эсэхийг шалгана уу.")
     print("Үнэлгээний вэб ажиллаж байна. Энэ цонхыг хааж болохгүй.\n")

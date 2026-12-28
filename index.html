@@ -170,6 +170,8 @@ const store = {
   get: () => { try { return sessionStorage.getItem('unelgee-key') || ''; } catch { return ''; } },
   set: v => { try { v ? sessionStorage.setItem('unelgee-key', v) : sessionStorage.removeItem('unelgee-key'); } catch {} }
 };
+// Интернэтэд байршуулсан үед нээсэн хаягийг, localhost-оос нээсэн үед сүлжээний IP-г харуулна
+const address = s => /^(localhost|127\.)/.test(location.hostname) ? s.address : location.origin;
 let key = location.hash.slice(1) || store.get();
 let last = '', state = null, cur = 0, cardSig = '', resSig = '', settingsReady = false;
 const dirty = new Map(); // "оролцогч,төрөл" -> сервер рүү хараахан хадгалагдаагүй оноо
@@ -424,7 +426,7 @@ function drawJudges() {
     const a = state.accounts[i];
     const copy = btn('Хуулах', async () => {
       try {
-        await navigator.clipboard.writeText(`${j.name}\n${state.address}\nНэвтрэх нэр: ${a.user}\nНууц үг: ${a.pass}`);
+        await navigator.clipboard.writeText(`${j.name}\n${address(state)}\nНэвтрэх нэр: ${a.user}\nНууц үг: ${a.pass}`);
         copy.textContent = 'Хуулсан';
       } catch { say('Хуулж чадсангүй. Гараар сонгож хуулна уу.'); }
     });
@@ -540,7 +542,7 @@ function show(s, force) {
   if (admin) {
     const n = s.results.length;
     $('sub').textContent = n === s.people.length ? 'Үнэлгээ дууссан' : `${n} / ${s.people.length} оролцогчийг бүх шүүгч үнэлсэн`;
-    $('addr').textContent = s.address;
+    $('addr').textContent = address(s);
     if (changed) drawJudges();
     fillSettings();
   } else {
